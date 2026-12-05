@@ -210,14 +210,15 @@ jobs:
             dist/OpenTabletDisplay-*-windows-x64.zip
             dist/OpenTabletDisplay-*-windows-x64.zip.sha256
           if-no-files-found: error
-  promote-rc4-release:
-    name: Promote existing RC4 to regular GitHub release
+  release-notes:
+    name: Update GitHub Release descriptions
     if: github.event_name == 'push' && github.ref == 'refs/heads/feat/selective-uninstall-dialog'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Set existing RC4 release to non-prerelease and Latest
+      - uses: actions/checkout@v4
+      - name: Correct current and historical release descriptions
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -225,8 +226,18 @@ jobs:
           set -euo pipefail
           gh release edit v3.4.0-rc.4 \
             --repo "$GITHUB_REPOSITORY" \
-            --prerelease=false \
-            --latest \
-            --title "OpenTabletDisplay 3.4 RC4 (unsigned QA build)"
-          gh release view v3.4.0-rc.4 --repo "$GITHUB_REPOSITORY" \
-            --json isDraft,isPrerelease --jq '.'
+            --title "OpenTabletDisplay 3.4 RC4" \
+            --notes-file docs/releases/v3.4.0-rc.4.md \
+            --prerelease=false --latest
+          gh release edit v3.1.1 \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "OpenTabletDisplay v3.1.1 (superseded)" \
+            --notes-file docs/releases/v3.1.1.md
+          gh release edit v3.1.0 \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "FSDL v3.1.0 (historical)" \
+            --notes-file docs/releases/v3.1.0.md
+          for tag in v3.4.0-rc.4 v3.1.1 v3.1.0; do
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" \
+              --json tagName,name,isDraft,isPrerelease --jq '.'
+          done
