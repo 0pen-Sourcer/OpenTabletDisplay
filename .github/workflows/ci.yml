@@ -229,4 +229,4 @@ jobs:
             --latest \
             --title "OpenTabletDisplay 3.4 RC4 (unsigned QA build)"
           gh release view v3.4.0-rc.4 --repo "$GITHUB_REPOSITORY" \
-            --json isDraft,isPrerelease,isLatest --jq '.'
+            --json isDraft,isPrerelease --jq '.'
