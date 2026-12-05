@@ -66,4 +66,4 @@ Uninstalling OpenTabletDisplay alone does **not** stop or remove Sunshine. It ma
 3. Real Android USB authorization, gnirehtet/VPN permission, Moonlight stream, touch, resolution, sleep/reconnect and multiple-device tests.
 4. Trusted code signing for OpenTabletDisplay.exe, FSDL.exe AND FSDL-Agent.exe, plus documented source/build provenance and security review.
 
-Until these requirements pass, this remains an **unsigned development release candidate**, not production-safe proof for general consumers.
+The 3.4 RC4 Windows ZIP is publicly available, but its executables are unsigned and automated CI alone does not prove real-device compatibility. Published release status does not imply hardware certification.

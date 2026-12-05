@@ -1,6 +1,6 @@
 # OpenTabletDisplay
 
-> **Development status (November 2026):** v3.1.1 remains the latest publicly released build and has known installer defects ([issue #11](https://github.com/0pen-Sourcer/OpenTabletDisplay/issues/11)). A new native Windows setup is under review in [PR #15](https://github.com/0pen-Sourcer/OpenTabletDisplay/pull/15). It is **not a stable release** until Windows/Android hardware QA, code signing, and security review pass. Do not bypass antivirus warnings to install an unsigned preview.
+> **Current Windows release (December 2026):** [OpenTabletDisplay v3.4 RC4](https://github.com/0pen-Sourcer/OpenTabletDisplay/releases/latest). It supersedes v3.1.1, whose installer has [documented first-run problems](https://github.com/0pen-Sourcer/OpenTabletDisplay/issues/11). Previous users: use the [recovery and upgrade guide](docs/RECOVERY.md) before reinstalling. RC4 is published and passed Go/Windows CI, but is unsigned and has not completed broad real-device testing. Do not disable security protections.
 
 
 [![CI](https://github.com/0pen-Sourcer/OpenTabletDisplay/actions/workflows/ci.yml/badge.svg)](https://github.com/0pen-Sourcer/OpenTabletDisplay/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/0pen-Sourcer/OpenTabletDisplay)](https://github.com/0pen-Sourcer/OpenTabletDisplay/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](docs/COMPATIBILITY.md)
@@ -13,7 +13,7 @@ OpenTabletDisplay gives Windows another display surface, captures that display w
 
 > **Everyday use after setup:** plug in USB → open Moonlight → launch **Desktop**.
 
-[**Download the latest Windows release**](https://github.com/0pen-Sourcer/OpenTabletDisplay/releases/latest) · [Compatibility](docs/COMPATIBILITY.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Report a device test](docs/DEVICE_TESTING.md)
+[**Download RC4 for Windows**](https://github.com/0pen-Sourcer/OpenTabletDisplay/releases/latest) · [Recovery from older versions](docs/RECOVERY.md) · [Compatibility](docs/COMPATIBILITY.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Report a device test](docs/DEVICE_TESTING.md)
 
 ## Why use it?
 
@@ -84,13 +84,13 @@ The virtual display is selected using Sunshine's stable display-device GUID rath
 
 The full wired path has been validated end-to-end on a **Lenovo Tab M10 HD**. The runtime itself contains no Lenovo-specific device ID or fixed tablet-resolution assumption, but Android ROM/USB/VPN behavior varies, so reports from other hardware are useful.
 
-### Current stable limitation
+### Legacy v3.1.1 connectivity limitation
 
 The stream packets themselves travel through USB, but stable **v3.1.1** still uses the Windows host's active physical IPv4 address as the Sunshine/Moonlight address identity. The PC therefore needs an active physical IPv4/default route while the session is established.
 
 ## Install
 
-> **Development preview:** The Windows desktop uses native WPF. The proposed 3.4 release candidate also moves installation and uninstall into the compiled executable; no PowerShell or batch installer files are bundled with that build. This is test code only, pending physical validation and trusted signing.
+> **Published RC4 build:** The downloadable Windows ZIP includes native .NET/WPF setup and uninstall operations; the package does not ship PowerShell or batch setup scripts. Extract the whole ZIP before launching. Publisher signing and broad hardware acceptance are pending.
 
 1. Download the complete packaged Windows ZIP, not GitHub's automatic Source code ZIP, and extract it.
 2. Open **OpenTabletDisplay.exe**. The desktop UI is a compiled, self-contained .NET 10 WPF application—not a PowerShell-hosted window.
@@ -151,6 +151,7 @@ Read [Security](SECURITY.md), [Architecture](docs/ARCHITECTURE.md) and [Third-pa
 - [Compatibility](docs/COMPATIBILITY.md)
 - [Moonlight client setup](docs/MOONLIGHT.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Recovery and upgrading older versions](docs/RECOVERY.md)
 - [Device testing](docs/DEVICE_TESTING.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Security](SECURITY.md)
@@ -170,7 +171,7 @@ Linux/macOS with Go installed (cross-build tests only; not a Windows app release
 ./scripts/build-release.sh
 ```
 
-The Windows build generates the app icon, compiles the Go transport and Android probe, publishes the self-contained .NET 10 WPF desktop EXE, and verifies package SHA-256 checksums. The Linux/macOS script only tests and cross-compiles the transport; it cannot publish a Windows desktop ZIP. Windows CI launches the actual native WPF smoke test. Public release automation refuses unsigned executables or missing physical hardware QA signoff.
+The Windows build generates the app icon, compiles the Go transport and Android probe, publishes the self-contained .NET 10 WPF desktop EXE, and verifies package SHA-256 checksums. The Linux/macOS script only tests and cross-compiles the transport; it cannot publish a Windows desktop ZIP. Windows CI launches the actual native WPF smoke test. The public RC4 release is available; executable signing and complete device validation remain pending.
 
 The project follows a strict hardware boundary: automation proves everything it realistically can, while claims about the actual USB/display path are made only after real-device validation.
 
