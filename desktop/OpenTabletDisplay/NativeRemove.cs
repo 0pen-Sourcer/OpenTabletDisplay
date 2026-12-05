@@ -22,6 +22,60 @@ internal static class NativeRemove
     internal const int Failed=75;
     internal static string? LastLogPath { get; private set; }
 
+    // Install state is in the user's profile and must not grant an elevated
+    // uninstaller write access to arbitrary paths under Program Files.
+    internal static bool SameConfigurationPath(string? recorded, string? discovered)
+    {
+        if (string.IsNullOrWhiteSpace(recorded) || string.IsNullOrWhiteSpace(discovered) ||
+            !Path.IsPathFullyQualified(recorded) || !Path.IsPathFullyQualified(discovered))
+            return false;
+        try
+        {
+            return string.Equals(Path.GetFullPath(recorded), Path.GetFullPath(discovered),
+                StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return false;
+        }
+    }
+
+    internal static bool CanRestoreSunshineConfig(string? recorded)
+    {
+        string? discovered = SunshineSetup.ConfigFile();
+        if (!SameConfigurationPath(recorded, discovered)) return false;
+        string config = Path.GetFullPath(discovered!);
+        string root = Path.GetFullPath(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Sunshine"));
+        string configDir = Path.Combine(root, "config");
+        if (!string.Equals(Path.GetDirectoryName(config), configDir,
+                StringComparison.OrdinalIgnoreCase)) return false;
+        try
+        {
+            // A junction/symlink in an app-owned or vendor-owned config directory
+            // must never redirect an elevated restore into another location.
+            foreach (string candidate in new[] { root, configDir, config })
+                if ((File.GetAttributes(candidate) & FileAttributes.ReparsePoint) != 0)
+                    return false;
+            return File.Exists(config);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    internal static void SelfTest()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "otd-sunshine-test", "sunshine.conf");
+        if (!SameConfigurationPath(path, path) ||
+            SameConfigurationPath(path, path + ".other") ||
+            SameConfigurationPath(null, path) ||
+            SameConfigurationPath(path, null) ||
+            SameConfigurationPath("relative.conf", path))
+            throw new InvalidOperationException("Uninstall Sunshine config identity guard failed.");
+    }
+
     internal static async Task<int> RunAsync(
         string expectedSid, bool removeSunshine = false, bool removeDriver = false)
     {
@@ -70,9 +124,7 @@ internal static class NativeRemove
                 if(File.Exists(AppPaths.InstallState))
                     state=JsonSerializer.Deserialize<InstalledRecord>(File.ReadAllText(AppPaths.InstallState));
             }catch(Exception ex)when(ex is IOException or JsonException){Log("State read: "+ex.Message);}
-            if(state?.SunshineConfigPath is string path &&
-               path.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                   StringComparison.OrdinalIgnoreCase) && File.Exists(path))
+            if(state?.SunshineConfigPath is string path && CanRestoreSunshineConfig(path))
             {
                 var currentLines=File.ReadAllLines(path);
                 var restored=SunshineConfiguration.RestoreChangedOnly(currentLines,state.SunshineChanges);
@@ -92,6 +144,10 @@ internal static class NativeRemove
                     catch(Exception ex){Log("Sunshine refresh skipped: "+ex.Message);}
                 }
                 Log("Restored app-owned Sunshine entries, without replacing user modifications.");
+            }
+            else if (state?.SunshineConfigPath is not null)
+            {
+                Log("Skipped Sunshine config restore: installed config path or reparse-point identity was not verified.");
             }
             if (removeDriver)
             {
