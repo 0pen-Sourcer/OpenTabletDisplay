@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.4.0-rc.4 — Native Windows setup and recovery fixes (2026-11-26)
+
+- Published Windows x64 ZIP with native WPF installer and service/device management UI; no user-facing PowerShell setup scripts in the ZIP.
+- Added contextual Sunshine service controls, USB enrollment and diagnostics, display onboarding and a component-aware uninstall dialog.
+- Fixed recurring visible PowerShell windows created by FSDL-Agent during periodic Windows USB probes, with Windows regression testing.
+- Verified Go cross-build, Windows packaging, native desktop self-test and release ZIP checksums in GitHub Actions.
+- Historical v3.1.1 first-installation failures and upgrade cleanup are documented in [Recovery](docs/RECOVERY.md).
+- RC4 is publicly available but the Windows executables are unsigned, and broad physical Windows/Android hardware acceptance remains outstanding.
+
 ## 3.2.0-rc.2 — Native Windows app and installation reliability (unreleased)
 
 - Added a Windows desktop control center with first-run setup, live component health, Android connection guidance, diagnostic reports and safe device actions.

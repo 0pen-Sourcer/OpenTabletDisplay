@@ -54,12 +54,20 @@ FSDL refuses to guess by `DISPLAYn`. Sunshine must enumerate exactly one virtual
 The native installer selects the monitor using its verified hardware identity and the Sunshine display GUID, never an arbitrary Windows `DISPLAYn` index. If enumeration fails, use the app's Diagnostics and report the full error; no unsigned PowerShell repair script should be run.
 
 
+## Recovering from older installers or recurring PowerShell windows
+
+If the 3.1.0 / 3.1.1 installer failed, or the Windows desktop began flashing PowerShell windows, start with the [recovery and upgrade guide](RECOVERY.md). The Windows 3.1.1 installer has [documented first-run failures](https://github.com/0pen-Sourcer/OpenTabletDisplay/issues/11). Do not bypass antivirus or PowerShell execution-policy restrictions to run old installer scripts.
+
+The recurring PowerShell-window bug in RC4's background FSDL-Agent was corrected in the November 26 build. If affected, stop the exact agent process and task, inspect what was actually installed, and replace the original binary with the newer package after checking the system.
+
 ## Uninstall and Sunshine notifications after removal
 
-**OpenTabletDisplay → Preferences & help → Remove OpenTabletDisplay only** removes the app's own integration, background tasks, and files. It deliberately **keeps Sunshine and Virtual Display Driver**, even if installed during setup. This is to avoid removing a service or display adapter used by another application. **Sunshine may still be running and displaying notifications after the integration is removed.**
+The published **3.4 RC4** app offers **Preferences & help → Choose components…**. OpenTabletDisplay/USB integration is selected; **Sunshine** and **Virtual display device** are optional and unchecked. Those optional choices are available **only** when the app's own installation state and Windows confirm they were created by OpenTabletDisplay.
 
-To remove Sunshine as well, open **Windows Settings → Apps → Installed apps → Sunshine → Uninstall** and follow the prompts. Do not manually delete `C:\Program Files\Sunshine` before uninstalling its Windows service.
+When an optional component is preexisting or ownership cannot be verified, the checkbox is disabled and the component is retained. The wizard may remove an owned virtual-display **device** but **retains its driver-store package**. This is intentional, so shared components are not deleted.
 
-If you also want to remove a virtual display driver, first verify the exact installed device and whether other apps use it; do not remove unrelated adapters or disable driver signature checks.
+If Sunshine continues running or showing notifications after OpenTabletDisplay removal, check whether it remains installed under **Windows Settings → Apps → Installed apps → Sunshine**. Uninstall Sunshine there only if other Moonlight clients/applications do not need it; do not delete its Program Files directory manually.
 
-A separate opt-in full-removal wizard with ownership checks is tracked in [issue #16](https://github.com/0pen-Sourcer/OpenTabletDisplay/issues/16). This is not yet part of the current release candidate.
+To remove a virtual display, first identify the exact **MttVDD** device and its ownership. Do **not** uninstall NVIDIA or AMD graphics drivers, and do not guess Windows `oemNN.inf` numbers. See [Recovery](RECOVERY.md) for precise steps.
+
+For older **3.1.x** installers, the uninstall route differs; consult the recovery guide instead of relying on RC4's UI.

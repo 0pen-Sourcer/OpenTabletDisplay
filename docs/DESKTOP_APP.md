@@ -49,9 +49,11 @@ Open **Diagnostics**, inspect the latest installation and USB preparation error,
 
 ## Remove OpenTabletDisplay vs remove Sunshine
 
-**Remove OpenTabletDisplay only** unregisters its background agent and USB integration, restores app-owned Sunshine configuration entries, and deletes its own files. It **deliberately preserves Sunshine and Virtual Display Driver**, even if the app originally installed them, since other Moonlight/Windows workflows may rely on them. Sunshine can continue running and sending notifications. Deleting the extracted ZIP is not an uninstall of third-party components.
+In published **3.4 RC4**, **Preferences & help → Choose components…** opens an ownership-aware removal dialog. OpenTabletDisplay / USB integration is required. Optional Sunshine and virtual-display device checkboxes are enabled only when Windows and the installation state verify that those components were installed by the app. Preexisting or shared components remain untouched.
 
-For full removal, use **Windows Settings → Apps → Installed apps → Sunshine → Uninstall** separately, and only remove the specific virtual-display driver after verifying no other app needs it. The native app links to Windows Installed apps and explicitly explains what remains. A verified, opt-in full-cleanup wizard is tracked in [issue #16](https://github.com/0pen-Sourcer/OpenTabletDisplay/issues/16); the current release does not claim to provide that automatically.
+The uninstall wizard never blindly removes a display driver-store package. Removing only OpenTabletDisplay may leave Sunshine running and notifying; if you do not need Sunshine for other Moonlight clients, remove it separately under **Windows Settings → Apps → Installed apps**.
+
+Users of **3.1.x** should follow the version-specific [Recovery guide](RECOVERY.md). Do not bypass Windows execution policy or disable antivirus protection to run old setup scripts.
 
 ## Stable release gate
 
@@ -60,4 +62,4 @@ For full removal, use **Windows Settings → Apps → Installed apps → Sunshin
 3. Real Android USB authorization, gnirehtet/VPN permission, Moonlight stream, touch, resolution, sleep/reconnect and multiple-device tests.
 4. Trusted code signing for OpenTabletDisplay.exe, FSDL.exe AND FSDL-Agent.exe, plus documented source/build provenance and security review.
 
-Until these requirements pass, this remains an **unsigned development release candidate**, not production-safe proof for general consumers.
+The 3.4 RC4 download is publicly available, but its executable is unsigned and automated CI does not replace real-device acceptance tests. Published release status does not imply hardware certification.
