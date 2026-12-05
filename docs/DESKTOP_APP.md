@@ -49,11 +49,15 @@ Open **Diagnostics**, inspect the latest installation and USB preparation error,
 
 ## Remove OpenTabletDisplay vs remove Sunshine
 
-In published **3.4 RC4**, **Preferences & help → Choose components…** opens an ownership-aware removal dialog. OpenTabletDisplay / USB integration is required. Optional Sunshine and virtual-display device checkboxes are enabled only when Windows and the installation state verify that those components were installed by the app. Preexisting or shared components remain untouched.
+Clicking **Preferences & help → Choose components…** opens a native selection dialog instead of immediately uninstalling. The Windows Installed apps entry opens the same uninstall section.
 
-The uninstall wizard never blindly removes a display driver-store package. Removing only OpenTabletDisplay may leave Sunshine running and notifying; if you do not need Sunshine for other Moonlight clients, remove it separately under **Windows Settings → Apps → Installed apps**.
+- **OpenTabletDisplay & USB integration (checked, required):** Remove the desktop app, reconnect agent, owned local files and restore only app-changed Sunshine settings.
+- **Sunshine (unchecked, optional):** The checkbox becomes available only if the installation record claims ownership AND Windows Installer confirms a single matching pinned-version Sunshine MSI. Removal invokes the MSI by its exact verified product GUID, not a registry-supplied arbitrary command. It disconnects Moonlight streams and may require a restart.
+- **Virtual display device (unchecked, optional):** Available only when installation records identify specific VDD device instance IDs that Windows still reports with the expected driver hardware ID. Only those exact devices are removed. The shared Windows driver package may remain.
+- **Unknown or previously installed dependencies:** Their checkboxes are disabled with an explanation. Users can manage them independently in Windows Settings; this app will not guess ownership.
+- A **second confirmation** lists exactly what will be removed and kept before an administrator-approved native operation. No downloaded ZIPs are removed from Downloads.
 
-Users of **3.1.x** should follow the version-specific [Recovery guide](RECOVERY.md). Do not bypass Windows execution policy or disable antivirus protection to run old setup scripts.
+Uninstalling OpenTabletDisplay alone does **not** stop or remove Sunshine. It may continue sending notifications until the user stops it or explicitly opts into eligible removal. Because Sunshine and display drivers can also serve other programs, their removal is never automatic. This selector is a test candidate and still needs on-device validation.
 
 ## Stable release gate
 
@@ -62,4 +66,4 @@ Users of **3.1.x** should follow the version-specific [Recovery guide](RECOVERY.
 3. Real Android USB authorization, gnirehtet/VPN permission, Moonlight stream, touch, resolution, sleep/reconnect and multiple-device tests.
 4. Trusted code signing for OpenTabletDisplay.exe, FSDL.exe AND FSDL-Agent.exe, plus documented source/build provenance and security review.
 
-The 3.4 RC4 download is publicly available, but its executable is unsigned and automated CI does not replace real-device acceptance tests. Published release status does not imply hardware certification.
+The 3.4 RC4 Windows ZIP is publicly available, but its executables are unsigned and automated CI alone does not prove real-device compatibility. Published release status does not imply hardware certification.

@@ -1,6 +1,6 @@
 # OpenTabletDisplay
 
-> **Latest Windows release (December 2026):** [OpenTabletDisplay 3.4 RC4](https://github.com/0pen-Sourcer/OpenTabletDisplay/releases/latest). This replaces v3.1.1, whose old installer has [known first-run failures](https://github.com/0pen-Sourcer/OpenTabletDisplay/issues/11). Existing users: read the [recovery and upgrade guide](docs/RECOVERY.md) before reinstalling. RC4 is published and passed automated builds, but remains unsigned and does not have complete Windows/Android hardware validation. Do not disable system security protections.
+> **Current Windows release (December 2026):** [OpenTabletDisplay v3.4 RC4](https://github.com/0pen-Sourcer/OpenTabletDisplay/releases/latest). It supersedes v3.1.1, whose installer has [documented first-run problems](https://github.com/0pen-Sourcer/OpenTabletDisplay/issues/11). Previous users: use the [recovery and upgrade guide](docs/RECOVERY.md) before reinstalling. RC4 is published and passed Go/Windows CI, but is unsigned and has not completed broad real-device testing. Do not disable security protections.
 
 
 [![CI](https://github.com/0pen-Sourcer/OpenTabletDisplay/actions/workflows/ci.yml/badge.svg)](https://github.com/0pen-Sourcer/OpenTabletDisplay/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/0pen-Sourcer/OpenTabletDisplay)](https://github.com/0pen-Sourcer/OpenTabletDisplay/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](docs/COMPATIBILITY.md)
@@ -84,13 +84,13 @@ The virtual display is selected using Sunshine's stable display-device GUID rath
 
 The full wired path has been validated end-to-end on a **Lenovo Tab M10 HD**. The runtime itself contains no Lenovo-specific device ID or fixed tablet-resolution assumption, but Android ROM/USB/VPN behavior varies, so reports from other hardware are useful.
 
-### Legacy 3.1.1 connectivity limitation
+### Legacy v3.1.1 connectivity limitation
 
 The stream packets themselves travel through USB, but stable **v3.1.1** still uses the Windows host's active physical IPv4 address as the Sunshine/Moonlight address identity. The PC therefore needs an active physical IPv4/default route while the session is established.
 
 ## Install
 
-> **Published RC4 release:** The Windows download includes a native .NET/WPF app and compiled installer/uninstaller; it does not ship user-facing PowerShell/batch setup scripts. Extract the full Windows ZIP. The executable remains unsigned, and hardware-specific compatibility testing is ongoing.
+> **Published RC4 build:** The downloadable Windows ZIP includes native .NET/WPF setup and uninstall operations; the package does not ship PowerShell or batch setup scripts. Extract the whole ZIP before launching. Publisher signing and broad hardware acceptance are pending.
 
 1. Download the complete packaged Windows ZIP, not GitHub's automatic Source code ZIP, and extract it.
 2. Open **OpenTabletDisplay.exe**. The desktop UI is a compiled, self-contained .NET 10 WPF application—not a PowerShell-hosted window.
@@ -115,10 +115,10 @@ OpenTabletDisplay deliberately does not rewrite Moonlight preferences behind you
 
 The current 3.x package retains some internal **FSDL** names for upgrade compatibility with the project's original name.
 
-- `status.cmd` — Sunshine/VDD/agent/bridge health + recent agent log
-- `reset-device.cmd` — forget the enrolled Android device before switching
-- `uninstall.cmd` — remove OpenTabletDisplay/FSDL integration and restore Sunshine settings it changed
-- `installer\uninstall.ps1 -RemoveDependencies` — also remove Sunshine/VDD **only when install-state proves this project originally installed them**
+- **Diagnostics:** Sunshine, virtual-display driver, Android enrollment, USB bridge health and local logs.
+- **My devices:** Select or forget an Android device.
+- **Preferences & help → Choose components…:** Opens a checkbox dialog before uninstall. OpenTabletDisplay is selected by default; Sunshine and virtual display are unchecked. Additional removal is permitted only when the app's installation record and Windows component identity match. A final confirmation shows the exact choices.
+- **Windows Installed apps:** The OpenTabletDisplay removal entry launches the same interface. External installations, unrelated device drivers and downloaded archives are not deleted automatically.
 
 Existing Sunshine credentials and Moonlight pairing state are preserved when compatible installations are reused.
 
@@ -171,7 +171,7 @@ Linux/macOS with Go installed (cross-build tests only; not a Windows app release
 ./scripts/build-release.sh
 ```
 
-The Windows build generates the app icon, compiles the Go transport and Android probe, publishes the self-contained .NET 10 WPF desktop EXE, and verifies package SHA-256 checksums. The Linux/macOS script only tests and cross-compiles the transport; it cannot publish a Windows desktop ZIP. Windows CI launches the actual native WPF smoke test. The current GitHub release is available for download; code signing and hardware acceptance remain separate pending steps.
+The Windows build generates the app icon, compiles the Go transport and Android probe, publishes the self-contained .NET 10 WPF desktop EXE, and verifies package SHA-256 checksums. The Linux/macOS script only tests and cross-compiles the transport; it cannot publish a Windows desktop ZIP. Windows CI launches the actual native WPF smoke test. The public RC4 release is available; executable signing and complete device validation remain pending.
 
 The project follows a strict hardware boundary: automation proves everything it realistically can, while claims about the actual USB/display path are made only after real-device validation.
 
